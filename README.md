@@ -2,6 +2,16 @@
 
 Practical assessment submission for the AccuKnox DevOps Trainee role.
 
+**No hosted demo.** This app runs on your own machine or your own cluster, so
+there is no public link to click. The one command that proves it:
+
+```bash
+docker build -t wisecow:local . && docker run --rm -p 4499:4499 wisecow:local
+```
+
+Then open <http://localhost:4499>. Screenshots of each proof point are listed
+under [Proof it runs](#proof-it-runs).
+
 Wisecow is a tiny web server that answers every request with a random fortune
 rendered by `cowsay`. This repo takes that app, packages it in a Docker image,
 deploys it on Kubernetes behind a Service and an HTTPS Ingress with a
@@ -101,7 +111,7 @@ kubectl port-forward svc/wisecow 4499:4499
 curl -s http://localhost:4499
 ```
 
-### 5. Enable TLS with a self-signed certificate (challenge goal)
+### 5. Enable TLS with a self-signed certificate (local cluster, challenge goal)
 
 The certificate is created on your machine with `openssl` and stored in the
 cluster as a TLS secret. The Ingress already points at a secret called
@@ -123,6 +133,10 @@ sudo sh -c "echo \"$(minikube ip) wisecow.local\" >> /etc/hosts"
 # 4. test it
 curl -k https://wisecow.local
 ```
+
+`wisecow.local` is a name that only exists on your own machine, because you add
+it to `/etc/hosts` yourself. It is not a public address, and nothing outside
+your cluster can open it.
 
 `-k` is needed in the last command only because the certificate is self-signed,
 so no machine trusts it yet. A browser will show a warning for the same reason,
@@ -192,6 +206,29 @@ documented with sample output in [`scripts/README.md`](scripts/README.md).
 ./scripts/app_health_checker.sh http://localhost:4499
 CURL_OPTS=-k ./scripts/app_health_checker.sh https://wisecow.local
 ```
+
+## Proof it runs
+
+I have not committed screenshots yet. These are the five captures that prove the
+setup end to end, each with the command that produces it. Save them in a `docs/`
+folder and replace this list with the images once they exist.
+
+1. **The build finishes.** Run `docker build -t wisecow:local .` and capture the
+   last line, `Successfully tagged wisecow:local` (or the BuildKit line
+   `naming to docker.io/library/wisecow:local`).
+2. **The container runs.** Run `docker run --rm -p 4499:4499 wisecow:local` and
+   capture `Wisdom served on port=4499...` in the terminal.
+3. **The app answers.** Capture `curl http://localhost:4499`, or the browser on
+   <http://localhost:4499>, showing the cow and a fortune.
+4. **The pods are running.** Capture `kubectl get pods` with two `wisecow-...`
+   pods `Running` and `1/1` ready, plus `kubectl get ingress wisecow` showing the
+   host and port 443.
+5. **TLS works.** Capture the browser on `https://wisecow.local` with the padlock
+   after accepting the self-signed certificate, or `curl -k -v
+   https://wisecow.local` showing the certificate lines and `HTTP/1.1 200`.
+
+Suggested file names: `docs/1-build.png`, `docs/2-container.png`,
+`docs/3-browser.png`, `docs/4-pods.png`, `docs/5-tls.png`.
 
 ## How the pieces fit together
 
