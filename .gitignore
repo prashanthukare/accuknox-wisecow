@@ -1,0 +1,4 @@
+# TLS material for the self-signed certificate. It belongs in the cluster
+# secret, not in git.
+tls.key
+tls.crt
